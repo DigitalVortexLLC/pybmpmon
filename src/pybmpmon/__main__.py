@@ -9,6 +9,7 @@ import asyncpg  # type: ignore[import-untyped]
 import structlog
 
 from pybmpmon.config import settings
+from pybmpmon.database.connection import init_connection
 from pybmpmon.database.migrations import apply_migrations
 from pybmpmon.listener import run_listener
 from pybmpmon.monitoring.logger import configure_logging
@@ -73,6 +74,7 @@ def main() -> None:
                 min_size=5,
                 max_size=10,
                 command_timeout=30.0,
+                init=init_connection,
             )
         )
 

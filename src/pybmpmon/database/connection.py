@@ -27,9 +27,11 @@ def _decode_macaddr(value: bytes | None) -> str | None:
     return ":".join(f"{b:02x}" for b in value)
 
 
-async def _init_connection(conn: asyncpg.Connection) -> None:
+async def init_connection(conn: asyncpg.Connection) -> None:
     """Initialize connection with custom type codecs."""
-    # Register MACADDR codec (OID 829) for binary protocol support
+    # Register MACADDR codec (OID 829) for binary protocol support.
+    # Databases created before mac_address became TEXT still have MACADDR
+    # columns, and binary COPY fails without this codec.
     await conn.set_type_codec(
         "macaddr",
         encoder=_encode_macaddr,
@@ -100,7 +102,7 @@ class DatabasePool:
                 max_size=max_size,
                 command_timeout=command_timeout,
                 timeout=timeout,
-                init=_init_connection,
+                init=init_connection,
             )
 
             # Test connection

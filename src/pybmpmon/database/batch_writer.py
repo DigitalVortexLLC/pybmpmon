@@ -184,7 +184,8 @@ class BatchWriter:
     ) -> None:
         """Internal method to flush batch with optional Sentry span tracking."""
         async with self.pool.acquire() as conn:
-            # Use fast binary COPY (mac_address is TEXT so binary works)
+            # Use fast binary COPY (legacy MACADDR mac_address columns rely on
+            # the codec registered by init_connection)
             await conn.copy_records_to_table(
                 TABLE_ROUTE_UPDATES,
                 records=self.batch,
