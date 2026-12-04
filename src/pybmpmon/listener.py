@@ -10,6 +10,7 @@ import structlog
 
 from pybmpmon.config import settings
 from pybmpmon.database.batch_writer import BatchWriter
+from pybmpmon.database.connection import init_connection
 from pybmpmon.database.operations import (
     insert_peer_event,
     mark_peer_inactive,
@@ -575,6 +576,7 @@ async def run_listener(
             max_size=settings.db_pool_max_size,
             command_timeout=30.0,
             timeout=5.0,
+            init=init_connection,
         )
         logger.info("database_pool_created")
 
